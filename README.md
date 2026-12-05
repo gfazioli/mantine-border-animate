@@ -1,6 +1,6 @@
 # Mantine Border Animate Component
 
-<img alt="Mantine Border Animate" src="https://github.com/gfazioli/mantine-border-animate/blob/master/logo.jpeg" />
+<img alt="Mantine Border Animate" src="https://mantine-extensions.vercel.app/images/mantine-border-animate.jpeg" />
 
 <div align="center">
 
