@@ -301,9 +301,17 @@ w.__geom = () => {
 w.__ready = true;
 `;
 
+// Every temporary folder a run makes, removed when it ends
+const scratch = [];
+const tempDir = (prefix) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  scratch.push(dir);
+  return dir;
+};
+
 function sourceDir(ref) {
   if (ref === 'worktree') return options.src;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'comet-probe-base-'));
+  const dir = tempDir('comet-probe-base-');
   for (const file of ['BorderAnimate.tsx', 'BorderAnimate.module.css']) {
     const text = execFileSync('git', ['-C', repo, 'show', `${ref}:package/src/${file}`], {
       maxBuffer: 1 << 26,
@@ -314,7 +322,7 @@ function sourceDir(ref) {
 }
 
 async function buildPage(src) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'comet-probe-page-'));
+  const dir = tempDir('comet-probe-page-');
   await esbuild.build({
     stdin: { contents: ENTRY(src), loader: 'tsx', resolveDir: repo, sourcefile: 'entry.tsx' },
     bundle: true,
@@ -1084,6 +1092,7 @@ async function main() {
     }
   } finally {
     await chrome.close();
+    for (const dir of scratch) fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
