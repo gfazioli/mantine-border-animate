@@ -59,6 +59,14 @@ of the real perimeter**, corners included — no `ResizeObserver`, no JS per fra
 - Keep `width="100%" height="100%"` as **attributes** on every `<rect>`: they are the fallback for
   engines without CSS geometry properties.
 
+The comet is 14 translucent segments, each two steps long, so two overlap everywhere, plus a
+zero-length round dash under them (`data-comet-head`) that gives the head its front. The
+segments end **butt**: through 3.2.2 they ended round, and each cap of a translucent segment
+stacked over the next one, a bead at every joint (#66). Before changing the construction, run
+`node scripts/comet-probe.mjs` (it measures beads, the curve, colours, the head and the
+main-thread cost against `origin/master` in headless Chrome; its header lists the measures and
+the traps, the GPU and CPU rasterisers disagreeing above all).
+
 ### Verifying visual changes
 jsdom computes no stacking contexts, masks or pseudo-elements, so four of v3's fixes were invisible
 to the suite by construction. `BorderAnimate.test.tsx` therefore ends with a
