@@ -7,7 +7,8 @@ export const BorderAnimateStylesApi: StylesApiData<BorderAnimateFactory> = {
     border: 'Masked ring element, used by the beam (dot and wedge), glow and pulse variants',
     svg: 'SVG ring element, used by the draw and dash variants and by the comet beam',
     track: 'Full perimeter rendered underneath the effect, when withTrack is set',
-    stroke: 'Animated stroke of the SVG ring (one element per segment for the comet)',
+    stroke:
+      'Animated stroke of the SVG ring (for the comet, one element per segment, plus the dot that rounds its head, marked data-comet-head)',
   },
 
   vars: {

@@ -24,6 +24,13 @@ function vars(container: HTMLElement) {
   return root(container).style;
 }
 
+/** The comet's graded segments, head first, without the dot that rounds the head */
+function cometSegments(container: HTMLElement) {
+  return Array.from(container.querySelectorAll('rect:not([data-comet-head])')).map(
+    (r) => (r as unknown as HTMLElement).style
+  );
+}
+
 /**
  * jsdom has no AnimationEvent, so fireEvent.animationEnd drops pseudoElement: build the event
  * by hand. The masked ring animates its ::after, whose events carry '::after'.
@@ -319,7 +326,7 @@ describe('BorderAnimate', () => {
     it('renders enough graded segments for the tail to read as a gradient', () => {
       const { container } = render(<BorderAnimate beamMode="comet" />);
       // Few segments make the tail look like a row of blocks instead of a fade
-      expect(container.querySelectorAll('rect').length).toBeGreaterThanOrEqual(12);
+      expect(cometSegments(container).length).toBeGreaterThanOrEqual(12);
     });
 
     // Regression: a period of `step + 100` does not divide the perimeter, so the dash was
@@ -346,13 +353,10 @@ describe('BorderAnimate', () => {
 
     it('places every comet segment behind the head, fading as it goes', () => {
       const { container } = render(<BorderAnimate beamMode="comet" tail={30} />);
-      const segments = Array.from(container.querySelectorAll('rect')).map((r) => {
-        const { style } = r as unknown as HTMLElement;
-        return {
-          offset: Number(style.getPropertyValue('--border-animate-segment')),
-          opacity: Number(style.getPropertyValue('--border-animate-segment-opacity')),
-        };
-      });
+      const segments = cometSegments(container).map((style) => ({
+        offset: Number(style.getPropertyValue('--border-animate-segment')),
+        opacity: Number(style.getPropertyValue('--border-animate-segment-opacity')),
+      }));
 
       expect(segments[0].offset).toBe(0);
       expect(segments[0].opacity).toBe(1);
@@ -367,8 +371,52 @@ describe('BorderAnimate', () => {
 
     it('flips the comet tail when the animation is reversed', () => {
       const { container } = render(<BorderAnimate beamMode="comet" reverse />);
-      const second = (container.querySelectorAll('rect')[1] as unknown as HTMLElement).style;
+      const second = cometSegments(container)[1];
       expect(Number(second.getPropertyValue('--border-animate-segment'))).toBeLessThan(0);
+    });
+
+    // Through 3.2.2 every segment ended round, and the cap of a translucent segment reached
+    // over the next one, where the two opacities stacked into a bead at every joint (#66).
+    // The segments now end square and one zero-length dash, round, gives the head its front.
+    it('rounds the comet head with a dot at the front of the head segment', () => {
+      const { container } = render(<BorderAnimate beamMode="comet" tail={30} />);
+      const rects = container.querySelectorAll('rect');
+      const heads = container.querySelectorAll('rect[data-comet-head]');
+      const head = (heads[0] as unknown as HTMLElement).style;
+      const [on] = vars(container).getPropertyValue('--border-animate-dasharray').split(' ');
+
+      expect(heads.length).toBe(1);
+      expect(rects.length).toBe(cometSegments(container).length + 1);
+      // Painted first, under the opaque head segment: only the half that leads shows
+      expect(rects[0]).toBe(heads[0]);
+      expect(head.getPropertyValue('--border-animate-dasharray')).toBe('0 100');
+      expect(head.getPropertyValue('--border-animate-segment-opacity')).toBe('1');
+      expect(head.getPropertyValue('--border-animate-segment-mix')).toBe('0%');
+      // The head segment runs from the progress point to `on` ahead of it: the dot sits there
+      expect(Number(head.getPropertyValue('--border-animate-segment'))).toBeCloseTo(-Number(on), 6);
+      expect(Number(cometSegments(container)[0].getPropertyValue('--border-animate-segment'))).toBe(
+        0
+      );
+    });
+
+    it('keeps the dot at the head when the comet runs in reverse', () => {
+      const { container } = render(<BorderAnimate beamMode="comet" tail={30} reverse />);
+      const head = (container.querySelector('rect[data-comet-head]') as unknown as HTMLElement)
+        .style;
+      // Reversed, the head segment starts at the progress point and the tail trails after it
+      expect(Number(head.getPropertyValue('--border-animate-segment'))).toBe(0);
+    });
+
+    it('draws no head dot for the other stroke variants', () => {
+      for (const ui of [
+        <BorderAnimate key="draw" variant="draw" />,
+        <BorderAnimate key="dash" variant="dash" />,
+        <BorderAnimate key="dot" variant="beam" beamMode="dot" />,
+      ]) {
+        const { container, unmount } = render(ui);
+        expect(container.querySelector('rect[data-comet-head]')).toBeNull();
+        unmount();
+      }
     });
 
     it('renders a track only when asked', () => {
@@ -525,14 +573,22 @@ describe('BorderAnimate', () => {
 
   describe('comet colours', () => {
     function segmentColors(container: HTMLElement) {
-      return Array.from(container.querySelectorAll('rect')).map((r) =>
-        (r as unknown as HTMLElement).style.getPropertyValue('--border-animate-segment-color')
+      return cometSegments(container).map((style) =>
+        style.getPropertyValue('--border-animate-segment-color')
       );
+    }
+
+    function headColor(container: HTMLElement) {
+      return (
+        container.querySelector('rect[data-comet-head]') as unknown as HTMLElement
+      ).style.getPropertyValue('--border-animate-segment-color');
     }
 
     it('mixes colorFrom into colorTo in the stylesheet when there are no colorStops', () => {
       const { container } = render(<BorderAnimate beamMode="comet" />);
       expect(segmentColors(container).every((c) => c === '')).toBe(true);
+      // The dot then takes the stylesheet's mix at 0%: colorFrom, like the head segment
+      expect(headColor(container)).toBe('');
     });
 
     it('samples colorStops along the tail, from the head (0) to its end (100)', () => {
@@ -549,6 +605,7 @@ describe('BorderAnimate', () => {
       const colors = segmentColors(container);
 
       expect(colors[0]).toBe('#ff0000');
+      expect(headColor(container)).toBe('#ff0000');
       expect(colors[colors.length - 1]).toBe('#0000ff');
       // A segment between two stops mixes them, by how far it sits from the first
       expect(colors[3]).toMatch(/^color-mix\(in oklab, #ff0000, #00ff00 \d+(\.\d+)?%\)$/);
@@ -977,6 +1034,17 @@ describe('BorderAnimate.module.css', () => {
 
   it('applies the mask to every variant, glow included', () => {
     expect(css).not.toMatch(/:not\(\[data-variant='glow'\]\)/);
+  });
+
+  // A round end on a translucent comet segment reached over the next one, a bead at every
+  // joint (#66): the segments end square, and only the head dot is round
+  it('ends the comet segments square and rounds only the head dot', () => {
+    expect(rule(".svg[data-variant='beam'][data-beam-mode='comet'] .stroke")).toMatch(
+      /stroke-linecap:\s*butt/
+    );
+    expect(
+      rule(".svg[data-variant='beam'][data-beam-mode='comet'] .stroke[data-comet-head]")
+    ).toMatch(/stroke-linecap:\s*round/);
   });
 
   // Zero length, not `animation: none`: the ring still falls back to its resting state, and

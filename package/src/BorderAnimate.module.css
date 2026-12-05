@@ -461,9 +461,12 @@
    BEAM VARIANT — COMET MODE
    ============================================ */
 
+/* The segments end square. Through 3.2.2 they ended round, and each cap of a translucent
+   segment reached over the next one, where the two opacities stacked: a bead at every joint
+   (#66). Square ends meet the next segment edge to edge; only the head keeps a round cap. */
 .svg[data-variant='beam'][data-beam-mode='comet'] .stroke {
   stroke-dasharray: var(--border-animate-dasharray);
-  stroke-linecap: round;
+  stroke-linecap: butt;
   stroke-dashoffset: calc(
     (var(--border-animate-segment, 0) - var(--border-animate-progress, 0)) * 1px
   );
@@ -482,6 +485,12 @@
 
   animation-name: border-animate-comet;
   animation-timing-function: var(--border-animate-timing, linear);
+}
+
+/* The head's round cap: a zero-length dash, painted under the segments, so only the half
+   that leads the head shows */
+.svg[data-variant='beam'][data-beam-mode='comet'] .stroke[data-comet-head] {
+  stroke-linecap: round;
 }
 
 /* ============================================

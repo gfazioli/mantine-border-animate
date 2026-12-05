@@ -850,7 +850,7 @@ export const BorderAnimate = factory<BorderAnimateFactory>((_props) => {
 
   // Every animation of a ring shares the same duration, delay and count, so one of them is
   // enough to tell when the last lap is over: the masked ring has a single ::after, and the
-  // svg ring reports it from its first stroke (the comet's head). Under reduced motion every
+  // svg ring reports it from its stroke (the comet's head segment). Under reduced motion every
   // animation ends at once, an infinite one included (and a never one, held paused), and only
   // a finite run that may animate has laps to report.
   // The masked ring animates its ::after only, so an animation a consumer puts on the element
@@ -903,6 +903,28 @@ export const BorderAnimate = factory<BorderAnimateFactory>((_props) => {
                 instead of a ring with slightly blunter corners. */}
             {withTrack && !isComet && (
               <rect {...getStyles('track')} width="100%" height="100%" pathLength="100" />
+            )}
+
+            {isComet && (
+              // The head's round cap, now that the segments end square (#66): a dot painted
+              // first, under the opaque head segment, so only its leading half shows
+              <rect
+                {...getStyles('stroke', {
+                  style: {
+                    '--border-animate-segment': `${reverse ? 0 : -COMET_OVERLAP * tailStep}`,
+                    '--border-animate-dasharray': '0 100',
+                    '--border-animate-segment-opacity': '1',
+                    '--border-animate-segment-mix': '0%',
+                    '--border-animate-segment-color': tailPalette
+                      ? samplePalette(tailPalette, 0)
+                      : undefined,
+                  } as React.CSSProperties,
+                })}
+                data-comet-head
+                width="100%"
+                height="100%"
+                pathLength="100"
+              />
             )}
 
             {isComet ? (
