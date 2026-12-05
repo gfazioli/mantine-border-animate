@@ -3,14 +3,16 @@
  * comet-probe — measures the comet tail (`variant="beam" beamMode="comet"`) on real pixels.
  *
  *   node scripts/comet-probe.mjs                     # working tree against origin/master
- *   node scripts/comet-probe.mjs --base v3.2.2 --out /tmp/comet --only 'straight-white'
+ *   node scripts/comet-probe.mjs --base v3.2.2 --out /tmp/comet --only 'straight-white-*'
  *   node scripts/comet-probe.mjs --src /tmp/candidate --base none
  *   node scripts/comet-probe.mjs --perf              # 10 s main-thread trace, 12 running comets
  *   node scripts/comet-probe.mjs --chrome-flag --disable-gpu   # CPU raster instead of the GPU
  *   node scripts/comet-probe.mjs --json /tmp/comet.json        # every measure, for a script
  *
  * `--src` is a folder holding BorderAnimate.tsx and BorderAnimate.module.css (a candidate copied
- * out of the tree); `--out` writes before/after contact sheets, one per group in SHEETS. Run it
+ * out of the tree); `--only` takes case labels, comma-separated, `*` standing for any run of
+ * characters ('corner-xl-*-xs,reverse-*'); `--out` writes before/after contact sheets, one per
+ * group in SHEETS. Run it
  * from the repo root after `yarn` (esbuild and the Mantine packages come from node_modules).
  *
  * It bundles a page with esbuild from the component source (`--src`, default package/src; the
@@ -222,7 +224,22 @@ function buildCases() {
     Object.assign(c.props, { variant: 'beam', beamMode: 'comet', animate: false });
   }
 
-  return options.only ? cases.filter((c) => new RegExp(options.only).test(c.label)) : cases;
+  return options.only ? cases.filter((c) => matchesOnly(c.label, options.only)) : cases;
+}
+
+/** Whether a case label matches `--only`: labels, comma-separated, `*` for any run of characters */
+function matchesOnly(label, only) {
+  return only.split(',').some((pattern) => {
+    const parts = pattern.trim().split('*');
+    const last = parts.pop();
+    let at = 0;
+    for (const [i, part] of parts.entries()) {
+      const found = i === 0 ? (label.startsWith(part) ? 0 : -1) : label.indexOf(part, at);
+      if (found === -1) return false;
+      at = found + part.length;
+    }
+    return parts.length === 0 ? label === last : label.length - last.length >= at && label.endsWith(last);
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
