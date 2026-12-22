@@ -54,6 +54,12 @@ Advanced visual setups are supported through masking and layering: `withMask` cl
 >
 > → [Upgrade guide](https://gfazioli.github.io/mantine-border-animate/?t=migrations)
 
+## Video tutorial
+
+[![Add an animated border to your card | Mantine Extensions Tutorial 16](https://i.ytimg.com/vi/pU-xz45BQuk/maxresdefault.jpg)](https://www.youtube.com/watch?v=pU-xz45BQuk)
+
+**Add an animated border to your card** (2:05): install BorderAnimate, wrap a pricing card, match its radius, turn the dot of light into a comet with beamMode, set its width, tail, pace and colors, keep it still for people who ask for less motion, draw a border on hover and on focus with the draw variant, and use progress to show how many seats of a team are taken. More in the [Mantine Extensions Tutorials](https://www.youtube.com/playlist?list=PLdYqZHmBU1Bk) playlist.
+
 ## Installation
 
 ```sh
