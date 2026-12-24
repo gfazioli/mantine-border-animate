@@ -256,3 +256,32 @@ export function PulseVariant(props: BorderAnimateProps) {
     </Group>
   );
 }
+
+/** At every scale the keyword on the left and the number on the right draw the same ring (#31) */
+export function ScaledTheme() {
+  return (
+    <Stack gap="xl" p="xl">
+      {[1, 1.5, 2].map((scale) => (
+        <Group
+          key={scale}
+          gap="xl"
+          style={{ '--mantine-scale': scale } as React.CSSProperties}
+          data-scale={scale}
+        >
+          <Text w={60}>× {scale}</Text>
+          {(['md', 4] as const).map((borderWidth) => (
+            <BorderAnimate
+              key={borderWidth}
+              variant="dash"
+              animate={false}
+              borderWidth={borderWidth}
+              radius={12}
+            >
+              <Box w={160} h={80} />
+            </BorderAnimate>
+          ))}
+        </Group>
+      ))}
+    </Stack>
+  );
+}
