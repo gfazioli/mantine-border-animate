@@ -75,26 +75,26 @@
    ============================================ */
 
 .root {
-  --border-animate-width-xs: 1px;
-  --border-animate-width-sm: 2px;
-  --border-animate-width-md: 4px;
-  --border-animate-width-lg: 6px;
-  --border-animate-width-xl: 8px;
+  /* The scales have the shape getSize() gives a number, so a keyword and the number it stands
+     for follow theme.scale and the root font size alike: a borderWidth of "md" is a borderWidth of 4 */
+  --border-animate-width-xs: calc(0.0625rem * var(--mantine-scale));
+  --border-animate-width-sm: calc(0.125rem * var(--mantine-scale));
+  --border-animate-width-md: calc(0.25rem * var(--mantine-scale));
+  --border-animate-width-lg: calc(0.375rem * var(--mantine-scale));
+  --border-animate-width-xl: calc(0.5rem * var(--mantine-scale));
 
-  --border-animate-blur-xs: 2px;
-  --border-animate-blur-sm: 4px;
-  --border-animate-blur-md: 8px;
-  --border-animate-blur-lg: 16px;
-  --border-animate-blur-xl: 32px;
+  --border-animate-blur-xs: calc(0.125rem * var(--mantine-scale));
+  --border-animate-blur-sm: calc(0.25rem * var(--mantine-scale));
+  --border-animate-blur-md: calc(0.5rem * var(--mantine-scale));
+  --border-animate-blur-lg: calc(1rem * var(--mantine-scale));
+  --border-animate-blur-xl: calc(2rem * var(--mantine-scale));
 
-  --border-animate-size-xs: 64px;
-  --border-animate-size-sm: 128px;
-  --border-animate-size-md: 256px;
-  --border-animate-size-lg: 320px;
-  --border-animate-size-xl: 480px;
+  --border-animate-size-xs: calc(4rem * var(--mantine-scale));
+  --border-animate-size-sm: calc(8rem * var(--mantine-scale));
+  --border-animate-size-md: calc(16rem * var(--mantine-scale));
+  --border-animate-size-lg: calc(20rem * var(--mantine-scale));
+  --border-animate-size-xl: calc(30rem * var(--mantine-scale));
 
-  /* Same shape getSize() produces for a number, so the keyword and the numeric value of
-     offset behave identically under a scaled theme */
   --border-animate-offset-xs: calc(0.125rem * var(--mantine-scale));
   --border-animate-offset-sm: calc(0.25rem * var(--mantine-scale));
   --border-animate-offset-md: calc(0.5rem * var(--mantine-scale));

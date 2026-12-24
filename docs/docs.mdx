@@ -197,7 +197,7 @@ The `timingFunction` prop controls the CSS animation timing function. By default
 
 Three props decide where the ring is drawn and how thick it is.
 
-`borderWidth` is the thickness of the band the effect is painted into — a Mantine size token (`xs` is 1px, `xl` is 8px) or any number. Widening it makes every variant more substantial, not just longer: the beam becomes a broad sweep, the dashes become blocks, the drawn border becomes a stroke you cannot miss.
+`borderWidth` is the thickness of the band the effect is painted into — a Mantine size token (`xs` is 1px, `xl` is 8px) or any number. Both follow `theme.scale` and the root font size, as every size of the component does. Widening it makes every variant more substantial, not just longer: the beam becomes a broad sweep, the dashes become blocks, the drawn border becomes a stroke you cannot miss.
 
 `radius` should match the radius of the content you are wrapping, and then the ring stays glued to it. `radius="100%"` gives a circle on a square element, an ellipse on anything else.
 

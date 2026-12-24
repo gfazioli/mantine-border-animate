@@ -1,5 +1,5 @@
 import { render } from '@mantine-tests/core';
-import { MantineProvider } from '@mantine/core';
+import { getSize, MantineProvider } from '@mantine/core';
 import { act, fireEvent } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import React from 'react';
@@ -1018,6 +1018,21 @@ describe('BorderAnimate.module.css', () => {
   // The body of the first rule written for exactly this selector
   const rule = (selector: string) =>
     css.match(new RegExp(`${selector.replace(/[[\]().:]/g, '\\$&')}\\s*\\{([^}]*)\\}`))![1];
+
+  // Through 3.2 width, blur and size were raw pixels: borderWidth="md" ignored theme.scale and
+  // the root font size, which borderWidth={4} followed (#31).
+  it.each([
+    ['width', { xs: 1, sm: 2, md: 4, lg: 6, xl: 8 }],
+    ['blur', { xs: 2, sm: 4, md: 8, lg: 16, xl: 32 }],
+    ['size', { xs: 64, sm: 128, md: 256, lg: 320, xl: 480 }],
+    ['offset', { xs: 2, sm: 4, md: 8, lg: 16, xl: 32 }],
+  ])('scales a %s keyword exactly as the number it stands for', (scale, values) => {
+    for (const [keyword, pixels] of Object.entries(values)) {
+      expect(rule('.root')).toContain(
+        `--border-animate-${scale}-${keyword}: ${getSize(pixels, 'unused')};`
+      );
+    }
+  });
 
   it('gives the root a stacking context, so a glow cannot fall behind an ancestor', () => {
     expect(css).toMatch(/\.root\s*\{[^}]*isolation:\s*isolate/);
