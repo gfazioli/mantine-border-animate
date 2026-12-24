@@ -268,7 +268,7 @@ export interface BorderAnimateBaseProps {
    */
   colorStops?: BorderAnimateColorStop[];
 
-  /** Pixel size of the traveling dot (`beamMode="dot"` only).
+  /** Size of the traveling dot: a keyword, a number of pixels or any CSS length (`beamMode="dot"` only).
    * @default 'sm'
    */
   size?: MantineSize | (string & {}) | number;

@@ -85,7 +85,7 @@ The **beam** variant (default) creates an animated glow that moves around the bo
 Key props for the beam variant:
 
 - `beamMode` - Rendering mode: `'dot'` (default), `'wedge'` or `'comet'`
-- `size` - Pixel size of the traveling dot (`dot` mode)
+- `size` - Size of the traveling dot (`dot` mode): a keyword, a number of pixels or any CSS length
 - `spread` - Visible width of the wedge in degrees (`wedge` mode, default 36)
 - `tail` - Length of the comet tail as a percentage of the perimeter (`comet` mode, default 25)
 - `blur` - Softens the effect. It matters most on the comet: SVG cannot fade a stroke along its own path, so the tail is built from stacked strokes, and a small blur — the default — melts their joints together
