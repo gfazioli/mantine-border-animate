@@ -1017,7 +1017,9 @@ describe('BorderAnimate.module.css', () => {
   const css = readFileSync(join(__dirname, 'BorderAnimate.module.css'), 'utf-8');
   // The body of the first rule written for exactly this selector
   const rule = (selector: string) =>
-    css.match(new RegExp(`${selector.replace(/[[\]().:]/g, '\\$&')}\\s*\\{([^}]*)\\}`))![1];
+    css.match(
+      new RegExp(`${selector.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}\\s*\\{([^}]*)\\}`)
+    )![1];
 
   // Through 3.2 width, blur and size were raw pixels: borderWidth="md" ignored theme.scale and
   // the root font size, which borderWidth={4} followed (#31).
